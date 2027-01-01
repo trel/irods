@@ -23,10 +23,12 @@ def setup_catalog(irods_config, default_resource_directory=None, default_resourc
             connection.autocommit = False
         with contextlib.closing(connection.cursor()) as cursor:
             try:
-                if database_connect.create_database_tables(irods_config, cursor) != 'skipped':
+                result = database_connect.create_database_tables(irods_config, cursor)
+                if result != 'skipped':
                     database_connect.setup_database_values(irods_config, cursor, default_resource_directory=default_resource_directory, default_resource_name=default_resource_name)
                     l.debug('Committing database changes...')
                 cursor.commit()
+                return result
             except:
                 l.debug('Rolling back database changes...')
                 cursor.rollback()
